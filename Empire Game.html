@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Empire War Engine</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#111;
+  color:white;
+  text-align:center;
+}
+
+h1{ color:gold; }
+
+button{
+  padding:8px 12px;
+  margin:4px;
+  border:none;
+  border-radius:10px;
+  background:gold;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(5,60px);
+  gap:6px;
+  justify-content:center;
+  margin:10px;
+}
+
+.tile{
+  width:60px;
+  height:60px;
+  border-radius:8px;
+  background:#333;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.player{ background:green; }
+.enemyA{ background:red; }
+.enemyB{ background:purple; }
+.enemyC{ background:orange; }
+
+.panel{
+  background:#1b1b1b;
+  margin:10px auto;
+  padding:10px;
+  width:320px;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚔️ Empire War Engine</h1>
+
+<h2>Gold: <span id="gold">0</span></h2>
+
+<button onclick="clickGold()">🖱️ Mine Gold</button>
+
+<div class="panel">
+<h3>🏰 Kingdom</h3>
+Defense: <span id="defense">1</span><br>
+<button onclick="upgradeDefense()">Upgrade Defense</button>
+</div>
+
+<div class="panel">
+<h3>🏹 Gear</h3>
+Weapon: <span id="weapon">None</span><br>
+Armor: <span id="armor">None</span><br>
+<button onclick="lootGear()">Loot Gear</button>
+</div>
+
+<div class="panel">
+<h3>⚔️ Battle</h3>
+<button onclick="battle()">Start Turn</button>
+<p id="battleLog"></p>
+</div>
+
+<div class="panel">
+<h3>📈 Skill Galaxy</h3>
+<button onclick="skill('economy')">Economy +</button>
+<button onclick="skill('army')">Army +</button>
+<button onclick="skill('defense')">Defense +</button>
+</div>
+
+<h3>🗺️ World Map</h3>
+<div class="grid" id="grid"></div>
+
+<script>
+
+let gold=0;
+let defense=1;
+
+let skills={
+economy:1,
+army:1,
+defense:1
+};
+
+let weapon="None";
+let armor="None";
+
+let factions=[
+{name:"Red Empire",power:5,color:"enemyA"},
+{name:"Void Clan",power:7,color:"enemyB"},
+{name:"Sand Kingdom",power:6,color:"enemyC"}
+];
+
+// MAP
+let map = [];
+
+for(let i=0;i<25;i++){
+map.push({owner:"enemy"});
+}
+
+map[12].owner="player";
+
+function renderMap(){
+let g=document.getElementById("grid");
+g.innerHTML="";
+
+map.forEach((t,i)=>{
+
+let div=document.createElement("div");
+div.className="tile";
+
+if(t.owner==="player") div.classList.add("player");
+if(t.owner==="enemyA") div.classList.add("enemyA");
+if(t.owner==="enemyB") div.classList.add("enemyB");
+if(t.owner==="enemyC") div.classList.add("enemyC");
+
+div.innerText=i;
+
+div.onclick=()=>capture(i);
+
+g.appendChild(div);
+});
+}
+
+function capture(i){
+if(gold>=50){
+gold-=50;
+
+let roll=Math.random();
+if(roll<0.4) map[i].owner="player";
+}
+}
+
+// CLICK
+function clickGold(){
+gold += skills.economy;
+}
+
+// DEFENSE
+function upgradeDefense(){
+if(gold>=100){
+gold-=100;
+defense+=1;
+}
+}
+
+// GEAR
+function lootGear(){
+let roll=Math.random();
+
+if(roll<0.5) weapon="Sword (Common)";
+else if(roll<0.8) weapon="Sword (Rare)";
+else weapon="Sword (Mythic)";
+
+if(Math.random()>0.5) armor="Armor (Rare)";
+else armor="Armor (Common)";
+}
+
+// SKILL TREE
+function skill(type){
+if(gold>=150){
+gold-=150;
+skills[type]+=0.5;
+}
+}
+
+// TURN BASED BATTLE
+function battle(){
+
+let enemyPower = Math.floor(Math.random()*10)+5;
+
+let playerPower =
+skills.army*5 +
+defense*2 +
+(weapon.includes("Mythic")?10:2);
+
+if(playerPower > enemyPower){
+gold += 100;
+document.getElementById("battleLog").innerText="Victory!";
+}else{
+gold = Math.max(0, gold-50);
+document.getElementById("battleLog").innerText="Defeat!";
+}
+}
+
+// FACTION AI WAR SYSTEM
+function factionWars(){
+
+for(let i=0;i<factions.length;i++){
+
+let attacker=factions[i];
+let defender=factions[(i+1)%factions.length];
+
+if(attacker.power > defender.power){
+
+// takeover chance
+if(Math.random()<0.3){
+defender.power--;
+attacker.power++;
+}
+}
+}
+}
+
+// LOOP
+function loop(){
+
+gold += skills.economy*0.2;
+
+document.getElementById("gold").innerText=Math.floor(gold);
+document.getElementById("defense").innerText=defense;
+document.getElementById("weapon").innerText=weapon;
+document.getElementById("armor").innerText=armor;
+
+renderMap();
+}
+
+setInterval(loop,2000);
+setInterval(factionWars,3000);
+
+renderMap();
+
+</script>
+
+</body>
+</html>
